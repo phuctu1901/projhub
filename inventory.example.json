@@ -1,0 +1,149 @@
+{
+  "infra_nodes": [
+    {
+      "id": "vps-web",
+      "label": "VPS web (203.0.113.10)",
+      "kind": "vps",
+      "matchers": ["203.0.113.10", "ssh web", "example.com"]
+    },
+    {
+      "id": "homelab-pve",
+      "label": "Proxmox homelab (192.0.2.10)",
+      "kind": "homelab",
+      "matchers": ["192.0.2.10", "pve01", "lab.example.net"]
+    },
+    {
+      "id": "ws-build",
+      "label": "Máy build Windows (192.0.2.50)",
+      "kind": "workstation",
+      "matchers": ["192.0.2.50", "ssh winbuild"]
+    }
+  ],
+  "servers": [
+    {
+      "id": "vps-web",
+      "name": "VPS web",
+      "zone": "vps_online",
+      "ip_primary": "203.0.113.10",
+      "ssh_target": "root@203.0.113.10",
+      "ssh_key": "~/.ssh/id_ed25519",
+      "os": "Ubuntu 24.04 LTS",
+      "specs": "1 vCPU · 1 GB RAM · 25 GB SSD",
+      "role": "Web production (Nginx + PM2)",
+      "services": ["api (:3000)", "admin (:3001)"],
+      "domains": ["example.com", "admin.example.com"],
+      "link_needles": ["203.0.113.10", "example.com"],
+      "notes": "SSH chỉ nhận key."
+    },
+    {
+      "id": "homelab-pve",
+      "name": "pve01 (Proxmox)",
+      "zone": "homelab_pve",
+      "ip_primary": "192.0.2.10",
+      "ssh_target": "pve01",
+      "ssh_alias": "pve01",
+      "os": "Proxmox VE",
+      "specs": "Hypervisor · GPU passthrough",
+      "gpu": "GPU -> VM 100",
+      "role": "Hypervisor chính",
+      "services": ["PVE Web :8006"],
+      "link_needles": ["pve01", "192.0.2.10"]
+    },
+    {
+      "id": "vm-ai",
+      "name": "ai-ubuntu (VM 100)",
+      "zone": "homelab_vm",
+      "parent_id": "homelab-pve",
+      "vmid": "VM 100",
+      "ip_primary": "192.0.2.20",
+      "ssh_target": "ai-ubuntu",
+      "ssh_alias": "ai-ubuntu",
+      "os": "Ubuntu 24.04",
+      "specs": "16 GB RAM · 200 GB Disk",
+      "gpu": "GPU 12GB",
+      "role": "Máy chủ AI nội bộ",
+      "services": ["Ollama (:11434)"],
+      "link_needles": ["ai-ubuntu", "192.0.2.20"]
+    },
+    {
+      "id": "ws-build",
+      "name": "winbuild (Windows Build)",
+      "zone": "workstation",
+      "ip_primary": "192.0.2.50",
+      "ip_alt": "winbuild.local",
+      "ssh_target": "winbuild",
+      "ssh_alias": "winbuild",
+      "os": "Windows 11",
+      "specs": "Rust / Go / Node",
+      "role": "Build bản Windows",
+      "link_needles": ["winbuild"],
+      "notes": "IP DHCP hay đổi, dò lại bằng mDNS."
+    },
+    {
+      "id": "local-mac",
+      "name": "MacBook (Máy hiện tại)",
+      "zone": "local_mac",
+      "ip_primary": "127.0.0.1",
+      "os": "macOS",
+      "specs": "Apple Silicon",
+      "role": "Máy điều phối trung tâm",
+      "services": ["ProjHub Desktop"]
+    }
+  ],
+  "domains": [
+    {
+      "fqdn": "example.com",
+      "target": "VPS web (203.0.113.10)",
+      "service": "PM2 api :3000",
+      "routing": "Nginx + Cloudflare",
+      "status": "live",
+      "project": "my-website"
+    },
+    {
+      "fqdn": "admin.example.com",
+      "target": "VPS web (203.0.113.10)",
+      "service": "PM2 admin :3001",
+      "routing": "Nginx + SSL",
+      "status": "live",
+      "project": "my-website"
+    },
+    {
+      "fqdn": "docs.lab.example.net",
+      "target": "pve01 -> VM 100",
+      "service": "cloudflared -> docs",
+      "routing": "Cloudflare Tunnel",
+      "status": "live"
+    }
+  ],
+  "telemetry_targets": [
+    { "id": "vps-web", "label": "VPS web (203.0.113.10)", "ssh_target": "root@203.0.113.10", "role": "api · admin" },
+    { "id": "vm-ai", "label": "ai-ubuntu (192.0.2.20)", "ssh_target": "ai-ubuntu", "role": "Ollama" }
+  ],
+  "tunnel_domains": ["lab.example.net"],
+  "mdns_hosts": { "winbuild": "winbuild.local" },
+  "remote_sync_targets": [
+    { "alias": "winbuild", "label": "winbuild (Win11)" },
+    { "alias": "ai-ubuntu", "label": "ai-ubuntu (GPU)" }
+  ],
+  "hub_aliases": { "shop": "my-shop-monorepo" },
+  "default_focus_suite": "Hệ sinh thái My Shop",
+  "suite_rules": [
+    {
+      "suite": "Hệ sinh thái My Shop",
+      "name_contains": ["my-shop"],
+      "name_starts_with": ["shop-"],
+      "brain_equals": ["my-shop"]
+    },
+    {
+      "suite": "Công cụ nội bộ",
+      "name_equals": ["team-tasks", "team-calendar"],
+      "brain_contains": ["team-"]
+    }
+  ],
+  "category_keywords": {
+    "experiments": ["playground"],
+    "research-re": ["malware-sample"],
+    "work-ops": ["team-", "report-"],
+    "products": ["my-shop", "my-website"]
+  }
+}

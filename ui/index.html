@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProjHub — Trung tâm Điều phối &amp; Chỉ mục Dự án</title>
+  <link rel="stylesheet" href="/app.css" />
+  <script>
+    window.__PROJHUB_TOKEN__ = "%%PROJHUB_TOKEN_VALUE%%";
+  </script>
+</head>
+<body>
+  <div class="app-root">
+    <!-- TOP GLOBAL NAVIGATION BAR -->
+    <header class="global-header">
+      <div class="gh-left">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <circle cx="15" cy="13" r="2.2"/>
+            <path d="m17 15 2 2"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <span class="brand-title">ProjHub</span>
+          <span class="brand-pill" id="indexStatusPill">Đang tải...</span>
+        </div>
+      </div>
+
+      <nav class="mode-switcher" role="tablist">
+        <button class="mode-btn active" data-mode="dashboard">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Tổng quan</span>
+        </button>
+        <button class="mode-btn" data-mode="suites">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="6" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+          <span>Dự án lớn</span>
+        </button>
+        <button class="mode-btn" data-mode="explorer">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span>Tra cứu dự án</span>
+        </button>
+        <button class="mode-btn" data-mode="topology">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="7" rx="1.5"/><rect x="2" y="14" width="20" height="7" rx="1.5"/><circle cx="6" cy="6.5" r="1"/><circle cx="6" cy="17.5" r="1"/></svg>
+          <span>Hạ tầng &amp; SSH</span>
+        </button>
+        <button class="mode-btn" data-mode="cleanup">
+          <svg class="ic" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          <span>Dọn dẹp &amp; Tối ưu</span>
+        </button>
+      </nav>
+
+      <div class="gh-right">
+        <button class="btn btn-ghost btn-sm" id="btnOpenCmdPalette" title="Mở bảng lệnh nhanh (Cmd+K)">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Cmd+K</span>
+        </button>
+        <button class="btn btn-soft btn-sm" id="btnNewScratch">+ _scratch</button>
+        <button class="btn btn-ghost btn-sm" id="btnDeepReindex" title="Quét sâu toàn bộ mã nguồn, git, hạ tầng và dung lượng">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          <span>Index sâu</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="btnSyncBrain" title="Xuất ~/brain/projects-index.md">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Xuất Index</span>
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" title="Đổi giao diện Sáng / Tối">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================================================================== -->
+    <!-- MODE 1: EXECUTIVE DASHBOARD -->
+    <!-- ================================================================== -->
+    <main class="mode-page" id="page-dashboard">
+      <div class="dash-container">
+        <div class="dash-hero">
+          <div>
+            <h1 class="dash-title">Tổng quan Hệ sinh thái Dự án</h1>
+            <div class="dash-sub" id="dashSubtitle">Đang đọc chỉ mục toàn bộ ~/Desktop/projects &amp; ~/brain...</div>
+          </div>
+          <div class="dash-search-box">
+            <svg class="ic search-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="dashSearchInput" type="text" placeholder="Tìm nhanh theo tên, IP/VPS, domain, dịch vụ, cổng, git... (Cmd+K)" />
+          </div>
+        </div>
+
+        <!-- PINNED FOCUS MEGA-PROJECT BANNER -->
+        <section class="focus-suite-banner hidden" id="focusSuiteBanner"></section>
+
+        <!-- ACTION-FIRST FOCUS BRIEF: WHAT TO DO NOW & WHAT'S BLOCKED -->
+        <section class="focus-brief-grid" id="focusBriefGrid">
+          <div class="card focus-col">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Làm tiếp ngay</div>
+                <div class="card-desc">Dự án đang nóng nhất, mở lại đúng chỗ vừa dừng</div>
+              </div>
+              <button class="chip-btn" id="btnFocusHotAll">Xem hết</button>
+            </div>
+            <div class="focus-list" id="focusResumeList"></div>
+          </div>
+
+          <div class="card focus-col focus-warn">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Đang vướng / Cần xử lý</div>
+                <div class="card-desc">Các điểm kẹt, chưa test, hoặc Git cần dứt điểm</div>
+              </div>
+              <button class="chip-btn" id="btnFocusBlockedAll">Lọc tất cả</button>
+            </div>
+            <div class="focus-list" id="focusBlockerList"></div>
+          </div>
+
+          <div class="card focus-col">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Việc cần làm (TODO)</div>
+                <div class="card-desc">Tích hoàn thành trực tiếp vào file ghi chú</div>
+              </div>
+              <button class="chip-btn" id="btnFocusNotesAll">Mở ghi chú</button>
+            </div>
+            <div class="focus-list" id="focusTodoList"></div>
+          </div>
+        </section>
+
+        <!-- 6 KPI CARDS -->
+        <section class="kpi-grid" id="kpiGrid"></section>
+
+        <!-- LOCAL RUNNING SERVERS + ACTIVE AI AGENT SESSIONS ON MAC -->
+        <section class="watch-grid">
+          <div class="card" id="runningCard">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Dev Server &amp; Cổng đang chạy trên Mac</div>
+                <div class="card-desc">Tự động dò các cổng TCP đang mở từ thư mục dự án</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <span class="pill" id="runningCountPill">0 đang chạy</span>
+                <button class="chip-btn" id="btnRefreshRunning">Quét cổng</button>
+              </div>
+            </div>
+            <div class="running-strip" id="runningStrip" style="grid-template-columns:1fr">
+              <div class="preview-empty">Đang kiểm tra các tiến trình cục bộ...</div>
+            </div>
+          </div>
+
+          <div class="card" id="activeAgentsCard">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Phiên AI Agent đang chạy sống trên Mac</div>
+                <div class="card-desc">Nhìn nhanh dự án / sub-repo nào đang có Claude Code, Codex hay Antigravity hoạt động</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <span class="pill ok" id="activeAgentsCountPill">0 phiên</span>
+                <button class="chip-btn" id="btnRefreshAgents">Quét Agent</button>
+              </div>
+            </div>
+            <div class="running-strip" id="activeAgentsStrip" style="grid-template-columns:1fr">
+              <div class="preview-empty">Đang kiểm tra các phiên AI Agent...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SSH LIVE VPS & HOMELAB TELEMETRY -->
+        <section class="card" id="vpsTelemetryCard">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Sức khỏe VPS &amp; Homelab (SSH chỉ-đọc)</div>
+              <div class="card-desc">Đo trực tiếp dung lượng ổ đĩa (/), RAM, Load, Uptime và tiến trình PM2 bằng khóa SSH sẵn có — cảnh báo sớm trước khi đầy ổ</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span class="pill" id="vpsTelemetryPill">Chưa quét</span>
+              <button class="btn btn-soft btn-sm" id="btnVpsTelemetry">Kiểm tra VPS (SSH)</button>
+            </div>
+          </div>
+          <div class="vps-grid" id="vpsTelemetryGrid">
+            <div class="preview-empty">Bấm <strong>Kiểm tra VPS (SSH)</strong> để đo trực tiếp RAM &amp; Ổ đĩa của các máy chủ khai báo trong <code>~/.config/projhub/inventory.json</code>.</div>
+          </div>
+        </section>
+
+        <!-- DEPLOYMENTS TABLE (WHERE EVERYTHING IS DEPLOYED) -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Bản đồ Triển khai — Đang chạy ở đâu</div>
+              <div class="card-desc">Tổng hợp các dự án đã triển khai lên VPS, Homelab, Store hoặc thiết bị thực tế</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span class="pill ok" id="deployTableCount">0</span>
+              <button class="btn btn-soft btn-sm" id="btnHealthCheck">Kiểm tra Live</button>
+              <button class="chip-btn" id="btnFilterDeployed">Lọc trong Tra cứu</button>
+            </div>
+          </div>
+          <div class="deploy-table-wrap">
+            <table class="deploy-table">
+              <thead>
+                <tr>
+                  <th>Dự án</th>
+                  <th>Trạng thái</th>
+                  <th>Nơi triển khai (VPS / Homelab / Nền tảng)</th>
+                  <th>Dịch vụ &amp; Cổng</th>
+                  <th>Kiểm tra Live</th>
+                </tr>
+              </thead>
+              <tbody id="deployTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 2x2 VISUAL ANALYTICS -->
+        <section class="charts-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Độ tươi &amp; Bao lâu chưa đụng vào</div>
+                <div class="card-desc">Tính theo tệp mã nguồn/tài liệu và commit Git gần nhất (bấm vào từng mức để lọc)</div>
+              </div>
+            </div>
+            <div class="freshness-bars" id="freshnessBars"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Phân bố Công nghệ &amp; Stack</div>
+                <div class="card-desc">Bấm vào công nghệ bất kỳ để mở danh sách dự án tương ứng</div>
+              </div>
+            </div>
+            <div class="tech-bars" id="techBars"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Top Dung lượng &amp; Cache tái sinh được</div>
+                <div class="card-desc">Xanh: Mã nguồn/Dữ liệu · Cam: <code>target</code> / <code>node_modules</code> / <code>.venv</code> có thể dọn</div>
+              </div>
+            </div>
+            <div class="disk-bars" id="diskBars"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Hạ tầng VPS / Homelab &amp; Dịch vụ đang gọi</div>
+                <div class="card-desc">Tự nhận diện từ mã nguồn, cấu hình, SSH config &amp; <code>~/brain</code></div>
+              </div>
+              <button class="chip-btn" id="btnOpenTopologyFromDash">Xem sơ đồ</button>
+            </div>
+            <div class="infra-preview" id="infraPreview"></div>
+          </div>
+        </section>
+
+        <!-- RECENT SESSION LOGS & BLOCKERS -->
+        <section class="card" id="dashRecentLogCard">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Log cuối cùng các dự án &amp; Điểm đang vướng</div>
+              <div class="card-desc">Tổng hợp tự động từ <code>~/brain/log</code>, <code>.projhub.json</code>, <code>NOTES.md</code> và Git — nhìn phát biết ngay lần trước dừng ở đâu</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span class="pill warn" id="dashBlockedCount">0 đang vướng</span>
+              <button class="chip-btn" id="btnFilterBlocked">Lọc dự án đang vướng</button>
+            </div>
+          </div>
+          <div class="recent-log-grid" id="dashRecentLogGrid"></div>
+        </section>
+
+        <!-- GLOBAL OPEN TODOS FROM PROJECT NOTES -->
+        <section class="card" id="dashTodoCard">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Việc cần làm từ Ghi chú dự án (NOTES.md / TODO.md / PLAN.md)</div>
+              <div class="card-desc">Tự động đọc hiểu mọi file ghi chú trong các dự án · Bấm ô vuông để đánh dấu hoàn thành trực tiếp vào file Markdown</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span class="pill warn" id="dashTodoCount">0 việc mở</span>
+              <button class="chip-btn" id="btnFilterNotes">Lọc dự án có ghi chú</button>
+            </div>
+          </div>
+          <div class="todo-global-list" id="dashTodoList"></div>
+        </section>
+
+        <!-- 2 WATCHLIST TABLES -->
+        <section class="watch-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Git &amp; Nhánh cần chú ý (Chưa commit / Chưa push / Đa nhánh)</div>
+                <div class="card-desc">Quét đa repo, toàn bộ nhánh cục bộ và Git Worktrees</div>
+              </div>
+              <span class="pill warn" id="gitWatchCount">0</span>
+            </div>
+            <div class="watch-list" id="gitWatchList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Dự án lâu chưa đụng (&gt; 60 ngày) &amp; Tệp lẻ gợi ý dọn</div>
+                <div class="card-desc">Chuyển an toàn vào <code>_archive/</code> hoặc Thùng rác khi không còn dùng</div>
+              </div>
+              <span class="pill paused" id="staleWatchCount">0</span>
+            </div>
+            <div class="watch-list" id="staleWatchList"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ================================================================== -->
+    <!-- MODE 2: UMBRELLA PROGRAMS / SUITES (DỰ ÁN LỚN) -->
+    <!-- ================================================================== -->
+    <div class="mode-page topology-shell hidden" id="page-suites">
+      <aside class="topo-sidebar">
+        <div class="sidebar-scroll">
+          <div class="nav-section">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 8px 6px">
+              <div class="nav-label" style="padding:0">Hệ sinh thái / Dự án lớn</div>
+              <button class="chip-btn" id="btnNewSuite">+ Tạo mới</button>
+            </div>
+            <div id="suitesSidebarList"></div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="topo-main">
+        <div class="topo-head">
+          <div>
+            <h2 class="topo-title" id="suiteTitle">Chọn một Dự án lớn ở cột trái</h2>
+            <div class="topo-sub" id="suiteSub">Gom nhiều repo / thư mục rời thuộc chung một hệ sinh thái sản phẩm hoặc nghiệp vụ để theo dõi tập trung</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap" id="suiteHeadActions"></div>
+        </div>
+        <div class="suite-kpi-grid" id="suiteKpiGrid"></div>
+        <!-- MEGA-PROJECT HUB: SUB-REPOS, AGENT BUS & SHARED DECISIONS -->
+        <div class="hidden" id="megaHubSection">
+          <section class="card" style="margin-bottom:12px">
+            <div class="card-head">
+              <div>
+                <div class="card-title" id="megaHubTitle">Mega-Project Hub &amp; Liên kết Sub-Repo</div>
+                <div class="card-desc" id="megaHubSub">Tự động liên kết toàn bộ sub-repo vào <code>.projhub-hub/</code> để mọi AI Agent đọc chung ngữ cảnh &amp; trao đổi qua Bus</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap" id="megaHubActions"></div>
+            </div>
+            <div class="subrepo-grid" id="megaSubReposGrid"></div>
+          </section>
+
+          <section class="watch-grid" style="margin-bottom:12px">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Kênh Liên lạc giữa các AI Agent (Agent Bus)</div>
+                  <div class="card-desc">Gửi handoff, yêu cầu đồng bộ chéo nền tảng hoặc cảnh báo qua <code>.projhub-hub/BUS.jsonl</code></div>
+                </div>
+                <div style="display:flex;gap:5px;align-items:center">
+                  <span class="pill warn" id="busOpenCountPill">0 tin mở</span>
+                  <button class="btn btn-soft btn-sm" id="btnPostBusMsg">+ Nhắn Agent</button>
+                </div>
+              </div>
+              <div class="bus-list" id="megaBusList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Quyết định &amp; Chuẩn chung toàn dự án (<code>DECISIONS.md</code>)</div>
+                  <div class="card-desc">Mọi Agent mở bất kỳ sub-repo nào đều đọc chuẩn chung này để không sửa ngược nhau</div>
+                </div>
+                <div style="display:flex;gap:5px;align-items:center">
+                  <span class="pill" id="decCountPill">0</span>
+                  <button class="btn btn-soft btn-sm" id="btnAddHubDecision">+ Quyết định</button>
+                </div>
+              </div>
+              <div class="decisions-box md" id="megaDecisionsBox"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="suite-members-wrap" id="suiteMembersWrap"></div>
+        <div class="card hidden" id="suiteTodosCard">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Việc cần làm (TODO) chung toàn Dự án lớn</div>
+              <div class="card-desc">Gộp tự động từ <code>NOTES.md</code> / <code>TODO.md</code> của tất cả dự án con</div>
+            </div>
+            <span class="pill warn" id="suiteTodosCount">0</span>
+          </div>
+          <div class="todo-global-list" id="suiteTodosList"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- MODE 3: PROJECT EXPLORER (3-PANE MASTER-DETAIL) -->
+    <!-- ================================================================== -->
+    <div class="mode-page explorer-shell hidden" id="page-explorer">
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-scroll">
+          <div class="nav-section">
+            <div class="nav-label">Bộ lọc nhanh</div>
+            <button class="nav-item active" data-view="all"><span class="nav-dot c-slate"></span><span>Tất cả</span><span class="nav-badge" id="cnt-all">0</span></button>
+            <button class="nav-item" data-view="deployed"><span class="nav-dot c-green"></span><span>Đã triển khai</span><span class="nav-badge ok" id="cnt-deployed">0</span></button>
+            <button class="nav-item" data-view="blocked"><span class="nav-dot c-red"></span><span>Có vướng / Chưa xong</span><span class="nav-badge warn" id="cnt-blocked">0</span></button>
+            <button class="nav-item" data-view="notes"><span class="nav-dot c-cyan"></span><span>Có ghi chú / TODO</span><span class="nav-badge ok" id="cnt-notes">0</span></button>
+            <button class="nav-item" data-view="multibranch"><span class="nav-dot c-purple"></span><span>Nhiều nhánh / Worktree</span><span class="nav-badge" id="cnt-multibranch">0</span></button>
+            <button class="nav-item" data-view="in_suite"><span class="nav-dot c-blue"></span><span>Thuộc Dự án lớn</span><span class="nav-badge" id="cnt-insuite">0</span></button>
+            <button class="nav-item" data-view="hot"><span class="nav-dot c-orange"></span><span>Đang nóng (&le; 7 ngày)</span><span class="nav-badge ok" id="cnt-hot">0</span></button>
+            <button class="nav-item" data-view="stale90"><span class="nav-dot c-cyan"></span><span>Ngủ đông (&gt; 90 ngày)</span><span class="nav-badge" id="cnt-stale90">0</span></button>
+            <button class="nav-item" data-view="pinned"><span class="nav-dot c-amber"></span><span>Đã ghim</span><span class="nav-badge" id="cnt-pinned">0</span></button>
+            <button class="nav-item" data-view="card"><span class="nav-dot c-blue"></span><span>Có AI Card</span><span class="nav-badge" id="cnt-card">0</span></button>
+            <button class="nav-item" data-view="brain"><span class="nav-dot c-purple"></span><span>Có ghi chú Brain</span><span class="nav-badge" id="cnt-brain">0</span></button>
+            <button class="nav-item" data-view="dirty"><span class="nav-dot c-amber"></span><span>Git đang sửa dở</span><span class="nav-badge warn" id="cnt-dirty">0</span></button>
+            <button class="nav-item" data-view="ahead"><span class="nav-dot c-red"></span><span>Git chưa push</span><span class="nav-badge warn" id="cnt-ahead">0</span></button>
+            <button class="nav-item" data-view="archived"><span class="nav-dot c-slate"></span><span>Đã lưu trữ (_archive)</span><span class="nav-badge" id="cnt-archived">0</span></button>
+            <button class="nav-item" data-view="loose"><span class="nav-dot c-red"></span><span>Tệp lẻ &amp; Rác</span><span class="nav-badge danger" id="cnt-loose">0</span></button>
+          </div>
+
+          <div class="nav-section">
+            <div class="nav-label">Phân nhóm</div>
+            <button class="nav-item active" data-cat="all"><span class="nav-dot c-slate"></span><span>Mọi nhóm</span></button>
+            <button class="nav-item" data-cat="work-ops"><span class="nav-dot c-blue"></span><span>Nghiệp vụ &amp; VPS</span><span class="nav-badge" id="cnt-cat-work-ops">0</span></button>
+            <button class="nav-item" data-cat="products"><span class="nav-dot c-green"></span><span>Sản phẩm &amp; App</span><span class="nav-badge" id="cnt-cat-products">0</span></button>
+            <button class="nav-item" data-cat="research-re"><span class="nav-dot c-purple"></span><span>RE / OSINT / Bảo mật</span><span class="nav-badge" id="cnt-cat-research-re">0</span></button>
+            <button class="nav-item" data-cat="experiments"><span class="nav-dot c-amber"></span><span>Thử nghiệm &amp; Nháp</span><span class="nav-badge" id="cnt-cat-experiments">0</span></button>
+            <button class="nav-item" data-cat="other"><span class="nav-dot c-slate"></span><span>Khác</span><span class="nav-badge" id="cnt-cat-other">0</span></button>
+          </div>
+        </div>
+        <div class="sidebar-footer">
+          <div class="disk-summary" id="diskSummary">Tổng dung lượng: ...</div>
+          <button class="btn btn-ghost btn-full btn-sm" id="btnRescan">Quét nhanh lại</button>
+        </div>
+      </aside>
+
+      <!-- CENTER LIST -->
+      <section class="list-pane">
+        <div class="topbar">
+          <div class="search-wrap">
+            <svg class="ic search-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Tìm tên, mô tả, nơi triển khai, IP/VPS, domain, port, commit, CSDL..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button class="clear-btn hidden" id="clearSearchBtn" title="Xóa từ khóa">X</button>
+            <kbd class="kbd-hint">Cmd+K</kbd>
+          </div>
+
+          <div class="toolbar-row">
+            <div class="result-meta" id="resultMeta">Đang tải...</div>
+            <div class="filter-controls">
+              <select id="techFilterSelect" title="Lọc theo công nghệ">
+                <option value="all">Mọi công nghệ</option>
+              </select>
+              <select id="sortSelect" title="Sắp xếp">
+                <option value="recent">Mới đụng gần đây</option>
+                <option value="deployed">Đã triển khai trước</option>
+                <option value="stalest">Lâu chưa đụng nhất</option>
+                <option value="size">Dung lượng lớn nhất</option>
+                <option value="reclaimable">Cache dọn được nhiều nhất</option>
+                <option value="dirty">Git sửa dở / chưa push</option>
+                <option value="frequent">Hay mở nhất</option>
+                <option value="name">Tên A - Z</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="project-list" id="projectList" tabindex="0"></div>
+      </section>
+
+      <!-- RIGHT DEEP INSPECTOR -->
+      <section class="inspector" id="inspectorPane">
+        <div class="inspector-empty" id="inspectorEmpty">
+          <div class="empty-title">Chọn một dự án để xem chi tiết</div>
+          <div class="empty-sub">Phím Lên/Xuống di chuyển · Enter mở Terminal · Cmd+O Finder · Cmd+E VS Code · Cmd+S Ghim</div>
+        </div>
+
+        <div class="inspector-content hidden" id="inspectorContent">
+          <div class="insp-header">
+            <div class="insp-title-row">
+              <button class="star-btn" id="inspPinBtn" title="Ghim / Bỏ ghim (Cmd+S)">Ghim</button>
+              <h2 class="insp-name" id="inspName">-</h2>
+              <span class="pill" id="inspFreshPill">-</span>
+            </div>
+            <div class="insp-path-row">
+              <code class="insp-path" id="inspPath">-</code>
+              <button class="chip-btn" id="btnCopyPath">Sao chép</button>
+            </div>
+            <div class="insp-metrics-strip" id="inspMetricsStrip"></div>
+            <div class="insp-suite-strip hidden" id="inspSuiteStrip"></div>
+          </div>
+
+          <!-- OPEN IN ACTIONS -->
+          <div class="insp-block">
+            <div class="action-grid">
+              <button class="act-btn primary" data-open="finder">Finder</button>
+              <button class="act-btn" data-open="terminal">Terminal</button>
+              <button class="act-btn" data-open="vscode">VS Code</button>
+              <button class="act-btn" data-open="antigravity">Antigravity</button>
+              <button class="act-btn" data-open="claude">Claude Code</button>
+              <button class="act-btn" data-open="codex">Codex</button>
+              <button class="act-btn hidden" id="btnOpenXcode" data-open="xcode">Xcode</button>
+              <button class="act-btn hidden" id="btnOpenBrain" data-open="brain">Brain Note</button>
+            </div>
+          </div>
+
+          <!-- 7 DEEP INSPECTOR TABS -->
+          <div class="insp-block preview-block">
+            <div class="tabs">
+              <button class="tab active" data-tab="card">Tổng quan</button>
+              <button class="tab" data-tab="notes">Ghi chú <span class="tab-cnt hidden" id="tabNotesCnt">0</span></button>
+              <button class="tab" data-tab="git">Git <span class="tab-cnt hidden" id="tabGitCnt">0</span></button>
+              <button class="tab" data-tab="relations">Gọi tới</button>
+              <button class="tab" data-tab="resources">Tài nguyên</button>
+              <button class="tab" data-tab="brain">Brain</button>
+              <button class="tab" data-tab="files">Tệp</button>
+            </div>
+            <div class="preview-body" id="previewBody"></div>
+          </div>
+
+          <!-- INLINE METADATA EDITOR -->
+          <details class="insp-details">
+            <summary>Chỉnh sửa phân loại, thẻ tag &amp; ghi chú cá nhân</summary>
+            <div class="details-inner">
+              <div class="meta-grid">
+                <label class="field">
+                  <span>Trạng thái</span>
+                  <select id="metaStatus">
+                    <option value="active">Đang làm</option>
+                    <option value="paused">Tạm dừng</option>
+                    <option value="archive">Lưu trữ</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Nhóm dự án</span>
+                  <select id="metaCategory">
+                    <option value="work-ops">Nghiệp vụ &amp; VPS</option>
+                    <option value="products">Sản phẩm &amp; App</option>
+                    <option value="research-re">RE / OSINT / Bảo mật</option>
+                    <option value="experiments">Thử nghiệm &amp; Nháp</option>
+                    <option value="loose">Tệp lẻ / Nén</option>
+                    <option value="other">Khác</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field">
+                <span>Dự án lớn / Hệ sinh thái (để trống = tự gom, nhập "-" = tách riêng)</span>
+                <input id="metaSuite" type="text" list="suiteSuggestions" placeholder="vd: Hệ sinh thái My Shop, Công cụ nội bộ" />
+                <datalist id="suiteSuggestions"></datalist>
+              </label>
+              <label class="field">
+                <span>Thẻ tag (cách nhau bằng dấu phẩy)</span>
+                <input id="metaTags" type="text" placeholder="vd: web, vps, ios, bot" />
+              </label>
+              <label class="field">
+                <span>Mô tả ngắn 1 câu</span>
+                <textarea id="metaNote" rows="2" placeholder="Nhập mô tả dễ nhớ..."></textarea>
+              </label>
+              <div class="meta-actions">
+                <span class="save-hint" id="metaSaveHint"></span>
+                <button class="btn btn-primary btn-sm" id="btnSaveMeta">Lưu ghi chú</button>
+              </div>
+            </div>
+          </details>
+
+          <!-- SAFE ORGANIZE BAR -->
+          <div class="insp-block organize-block">
+            <div class="brain-warn hidden" id="brainRefWarn"></div>
+            <div class="org-row">
+              <button class="btn btn-soft btn-sm" id="btnArchive">Chuyển vào _archive</button>
+              <button class="btn btn-soft btn-sm hidden" id="btnRestore">Khôi phục ra gốc</button>
+              <button class="btn btn-danger-soft btn-sm" id="btnTrash">Bỏ Thùng rác</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- MODE 4: INFRASTRUCTURE, SSH, SERVERS, DOMAINS & HOMELAB HUB        -->
+    <!-- ================================================================== -->
+    <div class="mode-page infra-hub-shell hidden" id="page-topology">
+      <div class="infra-subbar">
+        <div class="infra-subtabs" role="tablist">
+          <button class="infra-subtab active" data-infratab="servers">Máy chủ (VPS &amp; Homelab)</button>
+          <button class="infra-subtab" data-infratab="ssh">SSH Config &amp; Keys</button>
+          <button class="infra-subtab" data-infratab="domains">Domain &amp; Subdomain DNS</button>
+          <button class="infra-subtab" data-infratab="map">Sơ đồ Homelab &amp; Quan hệ</button>
+        </div>
+        <div class="infra-subactions">
+          <button class="btn btn-soft btn-sm" id="btnInfraTelemetry">Đo VPS &amp; Homelab (SSH)</button>
+          <button class="btn btn-soft btn-sm" id="btnInfraDnsCheck">Tra DNS &amp; Live HTTP</button>
+          <button class="btn btn-ghost btn-sm" id="btnInfraAddHost">+ Host SSH</button>
+          <button class="btn btn-ghost btn-sm" id="btnInfraKeygen">+ Tạo Key Ed25519</button>
+        </div>
+      </div>
+
+      <!-- SUBTAB 1: SERVERS (VPS ONLINE + HOMELAB + WORKSTATIONS) -->
+      <div class="infra-pane" id="infra-pane-servers">
+        <div class="dash-container">
+          <div class="infra-filter-bar">
+            <div class="pill-list" id="serverZoneFilters">
+              <button class="chip-btn active-chip" data-szone="all">Tất cả máy chủ</button>
+              <button class="chip-btn" data-szone="vps_online">VPS Public (Online)</button>
+              <button class="chip-btn" data-szone="homelab">Homelab Proxmox &amp; VM/CT</button>
+              <button class="chip-btn" data-szone="workstation">Workstations &amp; Mac Local</button>
+            </div>
+            <span class="result-meta" id="serverCountMeta">Đang tải...</span>
+          </div>
+          <div id="infraServersWrap"></div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 2: SSH CONFIG & KEYS -->
+      <div class="infra-pane hidden" id="infra-pane-ssh">
+        <div class="dash-container">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Danh sách SSH Host (<code>~/.ssh/config</code>)</div>
+                <div class="card-desc">Bấm <strong>Test</strong> để kiểm tra kết nối 3s, <strong>SSH</strong> mở Terminal, hoặc <strong>Sửa / + Host SSH</strong> (tự sao lưu <code>.bak</code> trước khi ghi)</div>
+              </div>
+              <span class="pill" id="sshHostCountPill">0 host</span>
+            </div>
+            <div class="deploy-table-wrap" style="max-height:360px">
+              <table class="infra-table ssh-hosts-table">
+                <thead>
+                  <tr>
+                    <th>Host Alias</th>
+                    <th>IP / HostName</th>
+                    <th>User / Port</th>
+                    <th>IdentityFile</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="sshHostsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Kho SSH Keys cục bộ (<code>~/.ssh/</code>)</div>
+                <div class="card-desc">Chỉ hiển thị metadata, quyền tệp, SHA256 fingerprint và khóa công khai <code>.pub</code> — tuyệt đối không đọc nội dung private key</div>
+              </div>
+              <span class="pill" id="sshKeyCountPill">0 key</span>
+            </div>
+            <div class="ssh-keys-grid" id="sshKeysGrid"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- SUBTAB 3: DOMAINS & SUBDOMAINS -->
+      <div class="infra-pane hidden" id="infra-pane-domains">
+        <div class="dash-container">
+          <div class="infra-filter-bar">
+            <div class="dash-search-box" style="width:360px;height:34px">
+              <svg class="ic search-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="domainSearchInput" type="text" placeholder="Lọc theo domain, subdomain, IP, cổng, dự án..." />
+            </div>
+            <span class="result-meta" id="domainCountMeta">Đang tải...</span>
+          </div>
+          <div id="infraDomainsWrap"></div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 4: HOMELAB ARCHITECTURE & PROJECT TOPOLOGY -->
+      <div class="infra-pane hidden" id="infra-pane-map">
+        <div class="dash-container" style="padding-bottom:14px">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Kiến trúc Homelab Proxmox &amp; GPU Passthrough</div>
+                <div class="card-desc">Sơ đồ phân tầng Hypervisor &rarr; VM / LXC Container &rarr; GPU &rarr; Cloudflare Tunnel</div>
+              </div>
+            </div>
+            <div class="homelab-tree-grid" id="homelabTreeGrid"></div>
+          </section>
+        </div>
+        <div class="topology-shell" style="height:560px;border-top:1px solid var(--border)">
+          <aside class="topo-sidebar">
+            <div class="sidebar-scroll">
+              <div class="nav-section">
+                <div class="nav-label">Máy chủ / VPS / Homelab</div>
+                <div id="topoHostsList"></div>
+              </div>
+              <div class="nav-section">
+                <div class="nav-label">Dịch vụ / API / CSDL đang gọi</div>
+                <div id="topoServicesList"></div>
+              </div>
+            </div>
+          </aside>
+
+          <section class="topo-main">
+            <div class="topo-head">
+              <div>
+                <h2 class="topo-title" id="topoTitle">Chọn 1 máy chủ hoặc dịch vụ ở cột trái</h2>
+                <div class="topo-sub" id="topoSub">Xem toàn bộ dự án đang gọi tới nút hạ tầng này (màu viền nút thể hiện độ nóng/nguội)</div>
+              </div>
+            </div>
+            <div class="topo-svg-wrap" id="topoSvgWrap"></div>
+            <div class="topo-cards" id="topoCards"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <!-- ================================================================== -->
+    <!-- MODE 4: BATCH DISK CLEANUP & HYGIENE STUDIO -->
+    <!-- ================================================================== -->
+    <main class="mode-page hidden" id="page-cleanup">
+      <div class="dash-container">
+        <div class="dash-hero">
+          <div>
+            <h1 class="dash-title">Dọn dẹp Ổ đĩa &amp; Chuẩn hóa Dự án</h1>
+            <div class="dash-sub" id="cleanupSubtitle">Mọi thao tác đều an toàn: đưa vào Thùng rác macOS (có thể Put Back) hoặc chuyển sang _archive/ (khôi phục 1 chạm).</div>
+          </div>
+        </div>
+
+        <section class="kpi-grid cleanup-kpis" id="cleanupKpis"></section>
+
+        <!-- A. BATCH BUILD CACHE CLEANER -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">1. Thư mục Build / Cache tái sinh được (target, node_modules, .venv, build, dist)</div>
+              <div class="card-desc">Ưu tiên chọn các dự án lâu chưa đụng để giải phóng hàng chục GB mà không ảnh hưởng dự án đang code</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <button class="chip-btn" id="btnSelCache14">Chọn &gt; 14 ngày</button>
+              <button class="chip-btn" id="btnSelCache60">Chọn &gt; 60 ngày</button>
+              <button class="chip-btn" id="btnSelCacheNone">Bỏ chọn</button>
+              <button class="btn btn-danger-soft btn-sm" id="btnExecCacheClean" disabled>Dọn cache đã chọn (0)</button>
+            </div>
+          </div>
+          <div class="cleanup-list" id="cleanupCacheList"></div>
+        </section>
+
+        <section class="watch-grid">
+          <!-- B. LOOSE FILES & CRASH LOGS -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">2. Tệp lẻ, File nén &amp; Crash Log ở tầng gốc</div>
+                <div class="card-desc">Dọn sạch crash log JVM (hs_err_pid*.log) và gom tệp lẻ vào _archive/loose</div>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <button class="chip-btn" id="btnSelCrash">Chọn Crash Log</button>
+                <button class="btn btn-soft btn-sm" id="btnExecLooseArchive" disabled>Archive (0)</button>
+                <button class="btn btn-danger-soft btn-sm" id="btnExecLooseTrash" disabled>Thùng rác (0)</button>
+              </div>
+            </div>
+            <div class="cleanup-list" id="cleanupLooseList"></div>
+          </div>
+
+          <!-- C. DORMANT PROJECTS (>90d) & EMPTY DIRS -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">3. Dự án ngủ đông (&gt; 90 ngày) &amp; Thư mục trống</div>
+                <div class="card-desc">Chọn nhanh các thư mục cũ không có tham chiếu trong ~/brain để chuyển gọn vào _archive/</div>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <button class="chip-btn" id="btnSelDormantSafe">Chọn an toàn (0 ref Brain)</button>
+                <button class="btn btn-soft btn-sm" id="btnExecDormantArchive" disabled>Chuyển _archive (0)</button>
+              </div>
+            </div>
+            <div class="cleanup-list" id="cleanupDormantList"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- COMMAND PALETTE (Cmd+K) -->
+  <div class="cmdk-backdrop hidden" id="cmdkBackdrop">
+    <div class="cmdk-box">
+      <div class="cmdk-input-row">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="cmdkInput" type="text" placeholder="Tìm dự án, lệnh nhanh... hoặc gõ ?từ-khóa để tìm trong mã nguồn &amp; ghi chú mọi dự án" autocomplete="off" spellcheck="false" />
+        <kbd class="kbd-hint">ESC</kbd>
+      </div>
+      <div class="cmdk-list" id="cmdkList"></div>
+      <div class="cmdk-foot">
+        <span>Enter: Mở chi tiết / Mở file:dòng</span>
+        <span>Cmd+Enter: Terminal</span>
+        <span>Shift+Enter: VS Code</span>
+        <span>Gõ <code>?chuỗi</code>: Tìm xuyên mã nguồn</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUB-REPO DEEP INSPECTOR DRAWER -->
+  <div class="drawer-backdrop hidden" id="subrepoDrawerBackdrop">
+    <aside class="drawer-panel" id="subrepoDrawer">
+      <div class="drawer-head">
+        <div style="min-width:0;flex:1">
+          <div class="drawer-title-row">
+            <h2 class="drawer-title" id="srDrawerTitle">-</h2>
+            <span class="badge suite hidden" id="srDrawerMegaPill">-</span>
+          </div>
+          <div class="insp-path-row" style="margin-top:4px">
+            <code class="insp-path" id="srDrawerPath">-</code>
+            <button class="chip-btn" id="srDrawerCopyPath">Sao chép</button>
+          </div>
+        </div>
+        <button class="icon-btn" id="srDrawerClose" title="Đóng (ESC)">X</button>
+      </div>
+      <div class="drawer-actions" id="srDrawerActions"></div>
+      <div class="tabs" id="srDrawerTabs" style="margin:0 16px">
+        <button class="tab active" data-srtab="git">Git &amp; Nhánh</button>
+        <button class="tab" data-srtab="bus">Agent Bus</button>
+        <button class="tab" data-srtab="notes">Ghi chú &amp; TODO</button>
+        <button class="tab" data-srtab="files">Tệp &amp; README</button>
+      </div>
+      <div class="drawer-body" id="srDrawerBody"></div>
+    </aside>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal-card">
+      <div class="modal-title" id="modalTitle">Xác nhận</div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-extra hidden" id="modalExtra"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modalCancel">Hủy</button>
+        <button class="btn btn-primary" id="modalConfirm">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

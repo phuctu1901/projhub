@@ -1,0 +1,7 @@
+/target
+.DS_Store
+*.icns
+
+# Dữ liệu riêng của từng người dùng
+inventory.json
+.projhub.json
